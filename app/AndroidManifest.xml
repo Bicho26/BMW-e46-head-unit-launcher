@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="car.e46.home" android:versionCode="1" android:versionName="0.1">
-  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="28"/>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="car.e46.home" android:versionCode="2" android:versionName="0.2">
+  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="27"/>
   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+  <uses-permission android:name="android.permission.BLUETOOTH"/>
+  <uses-permission android:name="android.permission.READ_CONTACTS"/>
+  <uses-permission android:name="android.permission.READ_CALL_LOG"/>
+  <uses-feature android:name="android.hardware.bluetooth" android:required="false"/>
   <application android:label="E46" android:icon="@drawable/ic" android:theme="@style/T" android:allowBackup="false">
     <activity android:name=".Main" android:launchMode="singleTask" android:stateNotNeeded="true" android:resumeWhilePausing="true"
         android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|uiMode|keyboard|keyboardHidden|navigation|density|locale|fontScale">

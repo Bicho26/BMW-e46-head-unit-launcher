@@ -4,20 +4,21 @@ A home screen for Chinese Android head units in a BMW E46. It has amber letterin
 
 ![Home](docs/screens/home.png)
 
-| Spotify | Gauges | Apps |
-|---|---|---|
-| ![Spotify](docs/screens/spotify.png) | ![Gauges](docs/screens/gauges.png) | ![Apps](docs/screens/apps.png) |
+| Telephone | Spotify | Gauges | Apps |
+|---|---|---|---|
+| ![Telephone](docs/screens/telephone.png) | ![Spotify](docs/screens/spotify.png) | ![Gauges](docs/screens/gauges.png) | ![Apps](docs/screens/apps.png) |
 
 It is a normal Android app. It does not change the head unit's firmware.
 
-**Status: 0.1.** Tested in a simulated Android 9, not yet on a real head unit.
+**Status: 0.2.** Tested in a simulated Android 9, not yet on a real head unit.
 
 ## What it does
 
 - Spotify: song, cover, progress, playback buttons and four playlist buttons
+- Telephone: recent calls, contacts and a dial pad, with answer and hang up
 - GPS speedometer and trip computer
 - Night colours at sunset
-- Shortcuts to Android Auto, Maps, YouTube, files, phone and sound
+- Shortcuts to Android Auto, Maps, YouTube, files and sound
 - Hides the factory apps you don't use
 
 ## Head unit
@@ -26,10 +27,11 @@ Made for the Jancar UJC201 (Autochips AC8257, Android 9, 1280×720). The unit ma
 
 ## Install
 
-1. Copy `release/e46-home-0.1.apk` to a USB stick and open it in the unit's file manager.
+1. Copy `release/e46-home-0.2.apk` to a USB stick and open it in the unit's file manager.
 2. Open E46 and allow location.
 3. Install Spotify and log in, then in E46 open Spotify > Allow access and turn on E46.
-4. Press the home button and choose E46.
+4. Connect your phone by Bluetooth, open Telephone and allow calls and contacts. Your phone may ask to share them.
+5. Press the home button and choose E46.
 
 To add a playlist, open it in Spotify on the unit, then tap Share > More > E46.
 To go back, choose the old home screen in Settings > Choose home screen, or uninstall E46.
@@ -47,7 +49,7 @@ sudo apt install aapt apksigner zipalign dalvik-exchange curl unzip
 
 Updates only install over an app signed with the same key. Keep `signing.p12` and its password out of this repository.
 
-The code is plain Java without lambdas, because the build uses `dalvik-exchange`.
+The code is plain Java without lambdas, because the build uses `dalvik-exchange`. Keep `targetSdkVersion` at 27 or lower: Android 9 blocks the hands-free calls for newer targets.
 
 ## Files
 

@@ -38,6 +38,9 @@ public class Main extends Activity {
     private float u = 1;
     private String page = "home", opened = "spotify";
     private boolean showHidden;
+    private int tab;
+    private String number = "", callNow = "";
+    private TextView typed;
     private int w0, h0;
 
     abstract class Do implements View.OnClickListener {
@@ -65,12 +68,14 @@ public class Main extends Activity {
             }
         });
         night();
+        Phone.changed = new Runnable() { public void run() { if (page.equals("phone") && w0 > 0) draw(); } };
         shared(getIntent());
         if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED)
             requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, 1);
     }
     @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); b.putString("page", page); }
-    @Override public void onRequestPermissionsResult(int c, String[] p, int[] r) { trip(); draw(); }
+    @Override public void onRequestPermissionsResult(int c, String[] p, int[] r) { trip(); Phone.start(this); draw(); }
+    @Override protected void onDestroy() { super.onDestroy(); if (isFinishing()) Phone.changed = null; }
     private void trip() {
         if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED)
             startForegroundService(new Intent(this, Trip.class));
@@ -83,7 +88,7 @@ public class Main extends Activity {
         super.onResume(); full();
         // The unit's fast sleep can stop this app; ask Android to connect the media access again.
         if (Media.allowed(this)) try { NotificationListenerService.requestRebind(Media.me(this)); } catch (RuntimeException e) { }
-        trip(); night(); if (w0 > 0) draw();
+        trip(); Phone.start(this); night(); if (w0 > 0) draw();
         h.removeCallbacks(tick); h.post(tick);
     }
     @Override protected void onPause() { super.onPause(); h.removeCallbacks(tick); Trip.save(this); }
@@ -107,7 +112,8 @@ public class Main extends Activity {
     }
 
     void show(String p) {
-        if (p.equals("phone") || p.equals("sound")) { opened = p; openSlot(p); draw(); return; }
+        if (p.equals("sound")) { opened = p; openSlot(p); draw(); return; }
+        if (p.equals("phone")) { tab = 0; number = ""; Phone.start(this); }
         for (String[] m : MENU) if (m[0].equals(p)) opened = p;
         page = p; draw();
     }
@@ -161,7 +167,7 @@ public class Main extends Activity {
     // ---- pages ----
     private void draw() {
         if (w0 == 0) return;
-        bigClock = date = title = artist = pos = len = play = speed = tDist = tAvg = tMax = tTime = tAlt = null; bar = null; cover = null; dial = null;
+        bigClock = date = title = artist = pos = len = play = typed = speed = tDist = tAvg = tMax = tTime = tAlt = null; bar = null; cover = null; dial = null;
         root.removeAllViews();
         LinearLayout all = box(true);
         LinearLayout top = box(false); top.setBackgroundColor(Look.panel()); top.setPadding(px(32), 0, px(32), 0); top.setGravity(Gravity.CENTER_VERTICAL);
@@ -182,9 +188,10 @@ public class Main extends Activity {
         LinearLayout f = box(false); f.setBackgroundColor(Look.panel()); f.setPadding(px(32), 0, px(32), 0);
         foot = text("", 26, Look.dim(), false); f.addView(foot, lp(0, MATCH, 1));
         foot.setOnClickListener(new Do() { void go() { show("spotify"); } });
-        footR = text("", 26, Look.dim(), false); f.addView(footR, lp(WRAP, MATCH, 0));
+        footR = text("", 26, Look.dim(), false); footR.setOnClickListener(new Do() { void go() { if (!callNow.isEmpty()) show("phone"); } });
+        f.addView(footR, lp(WRAP, MATCH, 0));
         all.addView(f, lp(MATCH, 70, 0));
-        View v = page.equals("spotify") ? spotify() : page.equals("trip") ? tripPage() : page.equals("gauges") ? gauges()
+        View v = page.equals("spotify") ? spotify() : page.equals("phone") ? phone() : page.equals("trip") ? tripPage() : page.equals("gauges") ? gauges()
             : page.equals("apps") ? apps() : page.equals("all") ? allApps() : page.equals("set") ? settings() : home();
         body.addView(v, new FrameLayout.LayoutParams(MATCH, MATCH));
         root.addView(all, new FrameLayout.LayoutParams(MATCH, MATCH));
@@ -205,7 +212,7 @@ public class Main extends Activity {
                 d.addState(new int[]{android.R.attr.state_focused}, box(Look.line(), Look.text(), 4));
                 d.addState(new int[]{}, new ColorDrawable(0)); t.setBackground(d);
             }
-            if (x[0].equals("phone") || x[0].equals("sound")) hold(t, x[0]);
+            if (x[0].equals("sound")) hold(t, x[0]);
             m.addView(t, lp(MATCH, 0, 1)); m.addView(rule(), lp(MATCH, 1, 0));
             if (on) t.requestFocus();
         }
@@ -262,6 +269,126 @@ public class Main extends Activity {
         o.addView(text(a, 64, Look.text(), true), lp(MATCH, WRAP, 0));
         TextView t = text(b, 34, Look.dim(), false); t.setSingleLine(false); o.addView(t, gap(lp(900, WRAP, 0), 0, 16));
         o.addView(key(button, true, c), gap(lp(360, 96, 0), 0, 40));
+        return o;
+    }
+
+    // ---- telephone ----
+    private View phone() {
+        LinearLayout o = box(true), m = box(false);
+        String[] n = {"Recent", "Contacts", "Dial"};
+        for (int i = 0; i < 3; i++) { final int v = i; m.addView(key(n[i], tab == i, new Do() { void go() { tab = v; draw(); } }), gap(lp(200, 72, 0), i == 0 ? 0 : 12, 0)); }
+        m.addView(new View(this), lp(0, 1, 1));
+        TextView bt = key("Bluetooth", false, new Do() { void go() { openSlot("phone"); } }); hold(bt, "phone");
+        m.addView(bt, lp(200, 72, 0));
+        o.addView(m, lp(MATCH, WRAP, 0));
+        final Phone.Call c = Phone.call();
+        callNow = sign(c);
+        if (c != null) {
+            LinearLayout b = box(false); b.setGravity(Gravity.CENTER_VERTICAL); b.setBackground(box(Look.panel(), Look.red(), 3)); b.setPadding(px(24), 0, px(14), 0);
+            LinearLayout w = box(true);
+            w.addView(text(Phone.label(c), 24, Look.dim(), false), lp(MATCH, WRAP, 0));
+            w.addView(text(c.number.isEmpty() ? "Private number" : Phone.name(c.number), 38, Look.text(), true), gap(lp(MATCH, WRAP, 0), 0, 4));
+            b.addView(w, lp(0, WRAP, 1));
+            boolean in = Phone.ringing(c);
+            if (in) b.addView(key("Answer", true, new Do() { void go() { Phone.answer(); } }), lp(200, 80, 0));
+            b.addView(key(in ? "Decline" : "Hang up", !in, new Do() { void go() { Phone.end(c); } }), gap(lp(200, 80, 0), 12, 0));
+            o.addView(b, gap(lp(MATCH, 108, 0), 0, 16));
+        }
+        View v = tab == 2 ? dial(c != null) : !Phone.allowed(this)
+            ? ask("Allow calls and contacts", "This lets the screen show your recent calls and contacts.", "Allow", new Do() { void go() { callAccess(); } })
+            : tab == 1 ? contacts() : recent();
+        o.addView(v, gap(lp(MATCH, 0, 1), 0, 16));
+        return o;
+    }
+    private void callAccess() {
+        boolean asked = prefs(this).getBoolean("askedCalls", false), refused = true;
+        for (String p : Phone.PERMS) if (shouldShowRequestPermissionRationale(p)) refused = false;
+        prefs(this).edit().putBoolean("askedCalls", true).apply();
+        // Android stops asking after "don't ask again"; its app page still has the switch.
+        if (asked && refused) start(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
+        else requestPermissions(Phone.PERMS, 2);
+    }
+    private static String sign(Phone.Call c) { return c == null ? "" : c.state + "/" + c.number; }
+    private void call(String to) {
+        if (to.isEmpty()) return;
+        if (Phone.dial(to)) { h.removeCallbacks(tick); h.postDelayed(tick, 200); return; }
+        if (Phone.device() == null) note("No phone connected", "Turn on Bluetooth on your phone, then tap Bluetooth here to connect it.");
+        else note("The call didn't start", "Try again, or tap Bluetooth to use the unit's own phone page.");
+    }
+    private View empty(String a) {
+        boolean on = Phone.device() != null;
+        LinearLayout o = box(true); o.setGravity(Gravity.CENTER_VERTICAL);
+        o.addView(text(!Phone.loaded ? "Reading your phone" : on ? a : "No phone connected", 52, Look.text(), true), lp(MATCH, WRAP, 0));
+        TextView t = text(on ? "They can take a minute to arrive after your phone connects. Your phone may ask to share them." : "Tap Bluetooth to connect your phone.", 32, Look.dim(), false);
+        t.setSingleLine(false); o.addView(t, gap(lp(900, WRAP, 0), 0, 14));
+        return o;
+    }
+    private ListView list(final List<Phone.Entry> l, final boolean calls) {
+        ListView v = new ListView(this); v.setDivider(new ColorDrawable(Look.line())); v.setDividerHeight(Math.max(1, px(1)));
+        v.setSelector(new ColorDrawable(Look.line())); v.setVerticalScrollBarEnabled(false);
+        v.setAdapter(new BaseAdapter() {
+            public int getCount() { return l.size(); }
+            public Object getItem(int i) { return l.get(i); }
+            public long getItemId(int i) { return i; }
+            public View getView(int i, View old, ViewGroup p) {
+                TextView a, b; LinearLayout r;
+                if (old == null) {
+                    r = box(false); r.setGravity(Gravity.CENTER_VERTICAL); r.setPadding(px(12), 0, px(12), 0); r.setLayoutParams(new AbsListView.LayoutParams(MATCH, px(86)));
+                    r.addView(text("", 36, Look.text(), true), lp(0, WRAP, 1)); r.addView(text("", 28, Look.dim(), false), gap(lp(WRAP, WRAP, 0), 16, 0));
+                } else r = (LinearLayout) old;
+                a = (TextView) r.getChildAt(0); b = (TextView) r.getChildAt(1);
+                Phone.Entry e = l.get(i); boolean missed = calls && (e.type == 3 || e.type == 5);
+                a.setText(e.name + (e.times > 1 ? " (" + e.times + ")" : "")); a.setTextColor(missed ? Look.red() : Look.text());
+                b.setText(!calls ? e.number.equals(e.name) ? "" : e.number : (missed ? "Missed" : e.type == 2 ? "Outgoing" : "Incoming") + "   " + e.when);
+                return r;
+            }
+        });
+        v.setOnItemClickListener(new AdapterView.OnItemClickListener() { public void onItemClick(AdapterView<?> p, View x, int i, long id) { call(l.get(i).number); } });
+        return v;
+    }
+    private View recent() { return Phone.recent.isEmpty() ? empty("No recent calls") : list(Phone.recent, true); }
+    private View contacts() {
+        final List<Phone.Entry> l = Phone.contacts;
+        if (l.isEmpty()) return empty("No contacts yet");
+        LinearLayout o = box(false), j = box(true);
+        final ListView v = list(l, false); o.addView(v, lp(0, MATCH, 1));
+        final String[] g = {"ABC", "DEF", "GHI", "JKL", "MNO", "PQRS", "TUV", "WXYZ"};
+        for (int i = 0; i < 8; i += 2) {
+            LinearLayout r = box(false);
+            for (int k = i; k < i + 2; k++) { final char first = g[k].charAt(0);
+                r.addView(key(g[k], false, new Do() { void go() {
+                    for (int n = 0; n < l.size(); n++) { char c = Phone.letter(l.get(n).name); if (c >= first || c == '#') { v.setSelection(n); return; } }
+                    v.setSelection(l.size() - 1); } }), gap(lp(0, MATCH, 1), k == i ? 0 : 12, 0)); }
+            j.addView(r, gap(lp(MATCH, 0, 1), 0, i == 0 ? 0 : 12));
+        }
+        o.addView(j, gap(lp(300, MATCH, 0), 32, 0));
+        return o;
+    }
+    private View dial(final boolean inCall) {
+        LinearLayout o = box(false), l = box(true), k = box(true), b = box(false);
+        l.setGravity(Gravity.CENTER_VERTICAL);
+        typed = text("", 60, Look.text(), true); typed.setEllipsize(TextUtils.TruncateAt.START); l.addView(typed, lp(MATCH, WRAP, 0));
+        final TextView who = text("", 32, Look.dim(), false); l.addView(who, gap(lp(MATCH, WRAP, 0), 0, 10));
+        final Runnable show = new Runnable() { public void run() { typed.setText(number.isEmpty() ? inCall ? "Keypad" : "Dial a number" : number);
+            String n = Phone.name(number); who.setText(n.equals(number) ? "" : n); } };
+        show.run();
+        TextView c = key("Call", true, new Do() { void go() {
+            if (number.isEmpty()) { for (Phone.Entry e : Phone.recent) if (e.type == 2) { number = e.number; break; } show.run(); } else call(number); } });
+        c.setEnabled(!inCall); c.setAlpha(inCall ? .4f : 1);
+        b.addView(c, lp(0, 88, 1));
+        TextView d = key("Delete", false, new Do() { void go() { if (!number.isEmpty()) number = number.substring(0, number.length() - 1); show.run(); } });
+        d.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View x) { number = ""; show.run(); return true; } });
+        b.addView(d, gap(lp(0, 88, 1), 12, 0));
+        l.addView(b, gap(lp(MATCH, WRAP, 0), 0, 28));
+        String keys = "123456789*0#";
+        for (int y = 0; y < 4; y++) { LinearLayout r = box(false);
+            for (int x = 0; x < 3; x++) { final char n = keys.charAt(y * 3 + x);
+                TextView t = key(String.valueOf(n), false, new Do() { void go() { if (number.length() < 20) number += n; if (inCall) Phone.tone(n); show.run(); } });
+                t.setTextSize(0, 42 * u);
+                if (n == '0') { t.setText("0 +"); t.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { number += "+"; show.run(); return true; } }); }
+                r.addView(t, gap(lp(0, MATCH, 1), x == 0 ? 0 : 12, 0)); }
+            k.addView(r, gap(lp(MATCH, 0, 1), 0, y == 0 ? 0 : 12)); }
+        o.addView(l, lp(0, MATCH, 1)); o.addView(k, gap(lp(0, MATCH, 1), 48, 0));
         return o;
     }
 
@@ -419,7 +546,9 @@ public class Main extends Activity {
         long min = Trip.moving / 60000; put(tTime, min / 60 + " h " + min % 60 + " min");
         put(tAlt, fix && Trip.last.hasAltitude() ? Math.round(Trip.last.getAltitude()) + " m" : "– –");
         if (dial != null) dial.set(metric() ? Trip.kmh() : Trip.kmh() * .6214f, fix);
-        put(footR, fix ? "" : "Waiting for GPS");
+        Phone.Call pc = Phone.call();
+        if (!sign(pc).equals(callNow)) { callNow = sign(pc); if (page.equals("phone")) { draw(); return; } }
+        put(footR, pc != null ? Phone.label(pc) + ": " + (pc.number.isEmpty() ? "Private number" : Phone.name(pc.number)) : fix ? "" : "Waiting for GPS");
         MediaController m = Media.spotify(this);
         String t = Media.text(m, MediaMetadata.METADATA_KEY_TITLE), a = Media.text(m, MediaMetadata.METADATA_KEY_ARTIST);
         boolean on = Media.playing(m);

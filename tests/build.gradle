@@ -12,6 +12,7 @@ dependencies {
 }
 test {
     maxHeapSize = '3g'
+    maxParallelForks = 2
     outputs.upToDateWhen { false }
     systemProperty 'robolectric.dependency.repo.url', mirror
     testLogging { events 'passed', 'failed'; exceptionFormat 'full' }
