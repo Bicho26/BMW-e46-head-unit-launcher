@@ -1,23 +1,23 @@
 # BMW E46 head unit launcher
 
-A home screen for Chinese Android head units in a BMW E46. It has amber lettering on black, matched to the instrument cluster.
+A home screen for Chinese Android head units in a BMW E46. It is dark and simple, with orange accents matched to the instrument cluster.
 
 ![Home](docs/screens/home.png)
 
-| Telephone | Spotify | Gauges | Apps |
+| Phone | Spotify | Drive | Apps |
 |---|---|---|---|
-| ![Telephone](docs/screens/telephone.png) | ![Spotify](docs/screens/spotify.png) | ![Gauges](docs/screens/gauges.png) | ![Apps](docs/screens/apps.png) |
+| ![Phone](docs/screens/phone.png) | ![Spotify](docs/screens/spotify.png) | ![Drive](docs/screens/drive.png) | ![Apps](docs/screens/apps.png) |
 
 It is a normal Android app. It does not change the head unit's firmware.
 
-**Status: 0.2.** Tested in a simulated Android 9, not yet on a real head unit.
+**Status: 0.3.** Tested in a simulated Android 9, not yet on a real head unit.
 
 ## What it does
 
 - Spotify: song, cover, progress, playback buttons and four playlist buttons
-- Telephone: recent calls, contacts and a dial pad, with answer and hang up
+- Phone: recent calls, contacts and a dial pad, with answer and hang up
 - GPS speedometer and trip computer
-- Night colours at sunset
+- Warmer, dimmer night colours at sunset
 - Shortcuts to Android Auto, Maps, YouTube, files and sound
 - Hides the factory apps you don't use
 
@@ -27,10 +27,10 @@ Made for the Jancar UJC201 (Autochips AC8257, Android 9, 1280×720). The unit ma
 
 ## Install
 
-1. Copy `release/e46-home-0.2.apk` to a USB stick and open it in the unit's file manager.
+1. Copy `release/e46-home-0.3.apk` to a USB stick and open it in the unit's file manager.
 2. Open E46 and allow location.
 3. Install Spotify and log in, then in E46 open Spotify > Allow access and turn on E46.
-4. Connect your phone by Bluetooth, open Telephone and allow calls and contacts. Your phone may ask to share them.
+4. Connect your phone by Bluetooth, open Phone and allow calls and contacts. Your phone may ask to share them.
 5. Press the home button and choose E46.
 
 To add a playlist, open it in Spotify on the unit, then tap Share > More > E46.
@@ -57,7 +57,7 @@ The code is plain Java without lambdas, because the build uses `dalvik-exchange`
 |---|---|
 | `app/` | The launcher |
 | `tests/` | Screen and logic tests |
-| `preview/index.html` | The first design mock-up, open it in a browser |
+| `preview/index.html` | The first design mock-up (the old look), open it in a browser |
 | `release/` | The app, ready to install |
 
 ## Next
@@ -70,6 +70,7 @@ The code is plain Java without lambdas, because the build uses `dalvik-exchange`
 ## Credits
 
 - Hardware details from [LibreHU](https://github.com/LibreHU). No LibreHU code is used.
-- Font: Barlow Semi Condensed, under the SIL Open Font License (`app/assets/OFL.txt`).
+- Font: Figtree, under the SIL Open Font License (`app/assets/Figtree-OFL.txt`).
+- Icons: Material Symbols by Google, under the Apache License 2.0.
 
 Not made or endorsed by BMW, Jancar or Spotify.

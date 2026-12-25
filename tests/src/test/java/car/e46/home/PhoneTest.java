@@ -59,15 +59,15 @@ public class PhoneTest extends Base {
         ShadowContentResolver.registerProviderInternal("com.android.contacts", Robolectric.setupContentProvider(Db.class));
         ShadowContentResolver.registerProviderInternal("call_log", Robolectric.setupContentProvider(Db.class));
     }
-    void open() throws Exception { shadowOf(app).grantPermissions(Phone.PERMS); media(); gps(); start(1); tap("Telephone"); settle(); }
+    void open() throws Exception { shadowOf(app).grantPermissions(Phone.PERMS); media(); gps(); start(1); tap("Phone"); settle(); }
     void settle() throws Exception { for (int i = 0; i < 40 && !Phone.loaded; i++) { Thread.sleep(25); idle(); } idle(); }
     ListView list(View v) { if (v instanceof ListView) return (ListView) v; if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) { ListView r = list(((ViewGroup) v).getChildAt(i)); if (r != null) return r; } return null; }
     ListView list() { return list(m.getWindow().getDecorView()); }
     void tick() { shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(700)); }
 
     @Test public void opensOnRecent() throws Exception {
-        open(); t("Ana Silva (2)"); t("Oficina"); t("930000009"); t("Private number"); assertEquals(4, list().getCount()); shot("p1recent");
-        tap("Dial"); tap("Menu"); tap("Telephone"); t("Ana Silva (2)");
+        open(); tap("Home"); t("Ana Silva"); tap("Phone"); t("Ana Silva (2)"); t("Oficina"); t("930000009"); t("Private number"); assertEquals(4, list().getCount()); shot("p1recent");
+        tap("Dial"); tap("Home"); tap("Phone"); t("Ana Silva (2)");
     }
     @Test public void contactsSortedAndJump() throws Exception {
         open(); tap("Contacts"); assertEquals(12, list().getCount());
@@ -86,7 +86,7 @@ public class PhoneTest extends Base {
         bt.calls.clear(); tick(); for (int i = 0; i < 9; i++) tap("Delete"); tap("Call"); t("210000002"); assertEquals("dial 912000001;", bt.log);
     }
     @Test public void incoming() throws Exception {
-        open(); tap("Menu"); Line l = new Line(); l.state = 4; l.number = "+351960000004"; bt.calls.add(l); tick(); tap("Incoming call: Carla");
+        open(); tap("Home"); Line l = new Line(); l.state = 4; l.number = "+351960000004"; bt.calls.add(l); tick(); shot("p0pill"); tap("Incoming call: Carla");
         shot("p6incoming"); tap("Answer"); tick(); t("In call"); tap("Hang up"); tick();
         l.state = 4; bt.calls.add(l); tick(); tap("Decline"); assertEquals("answer;end;reject;", bt.log);
     }
@@ -94,7 +94,7 @@ public class PhoneTest extends Base {
         Db.blank = true; bt.devices.clear(); open(); t("No phone connected"); shot("p7none"); tap("Dial"); tap("1"); tap("Call"); assertEquals("", bt.log);
         assertNotNull(ShadowDialog.getLatestDialog());
     }
-    @Test public void asksFirst() throws Exception { start(1); tap("Telephone"); t("Allow calls and contacts"); tap("Allow"); }
+    @Test public void asksFirst() throws Exception { start(1); tap("Phone"); t("Allow calls and contacts"); tap("Allow"); }
     /** The names used by reflection must exist in Android 9 itself. */
     @Test public void realAndroidHasTheseMethods() throws Exception {
         Class<?> c = Class.forName("android.bluetooth.BluetoothHeadsetClient"), k = Class.forName("android.bluetooth.BluetoothHeadsetClientCall"), d = BluetoothDevice.class;

@@ -24,20 +24,19 @@ import org.robolectric.shadows.*;
 @RunWith(RobolectricTestRunner.class)
 public class ScreenTest extends Base {
     @Test public void screens() throws Exception {
-        media(); gps(); start(1); shot("1home");
-        tap("Spotify"); t("Driving"); t("Pause"); shot("2spotify"); tap("Menu");
-        tap("On-board computer"); shot("3trip"); tap("Menu");
-        tap("Gauges"); shot("4gauges"); tap("Menu");
-        tap("Android Auto and apps"); shot("5apps"); tap("All apps"); t("Play Store"); assertNull(find(m.getWindow().getDecorView(), "Radio")); shot("6all");
-        tap("Show hidden"); t("Leave out hidden"); m.onBackPressed(); idle(); tap("Menu");
-        tap("Settings"); shot("7settings"); tap("Never"); tap("Menu"); shot("8day");
+        media(); gps(); start(1); t("Pause"); shot("1home");
+        tap("Spotify"); t("Driving"); t("Pause"); shot("2spotify");
+        tap("Drive"); shot("4drive");
+        tap("Apps"); t("Play Store"); assertNull(find(m.getWindow().getDecorView(), "Radio")); shot("5apps");
+        tap("Show hidden"); t("Leave out hidden");
+        tap("Settings"); shot("7settings"); tap("mph"); tap("km/h"); tap("Never"); tap("Home"); shot("8day"); tap("Drive"); m.onBackPressed(); idle(); t("Maps");
     }
     @Test public void slots() {
         start(1);
         String[][] w = {{"phone","BT Call"},{"sound","Sound Settings"},{"auto","Android Auto"},{"maps","Maps"},{"youtube","YouTube"},{"files","File Manager"},{"settings","Settings"}};
         for (String[] x : w) assertEquals(x[1], Apps.find(app, x[0]).label);
         while (shadowOf(app).getNextStartedActivity() != null) {}
-        tap("Telephone"); t("Recent"); assertNull(shadowOf(app).getNextStartedActivity());
+        tap("Phone"); t("Recent"); assertNull(shadowOf(app).getNextStartedActivity());
         tap("Bluetooth"); assertEquals("x.btcall", shadowOf(app).getNextStartedActivity().getComponent().getPackageName());
     }
     @Test public void noAccessNoGps() throws Exception { Trip.last = null; start(1); tap("Spotify"); t("Allow access"); shot("9ask"); tap("Allow access"); }

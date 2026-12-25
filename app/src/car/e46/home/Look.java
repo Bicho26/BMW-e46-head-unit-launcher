@@ -2,22 +2,21 @@ package car.e46.home;
 import android.graphics.*;
 import java.util.Calendar;
 
-/** The two palettes. Night amber is sampled from the instrument cluster. */
+/** Neutral dark surfaces with one accent, the orange of the instrument cluster. Night is warmer and dimmer. */
 class Look {
     static boolean night = true;
-    static int text() { return night ? 0xFFFEAF4E : 0xFFFFF0DC; }
-    static int red() { return night ? 0xFFF0561D : 0xFFFF6A26; }
-    static int dim() { return night ? 0xFFD0834A : 0xFFC79A77; }
-    static int panel() { return night ? 0xFF260E06 : 0xFF23140D; }
-    static int line() { return night ? 0xFF66290F : 0xFF6B3A22; }
-    static final int GROUND = 0xFF050201, INK = 0xFF120400;
+    static final int RED = 0xFFE5443A, INK = 0xFF1A0A02;
+    static int ground() { return night ? 0xFF070505 : 0xFF0C0C0E; }
+    static int card() { return night ? 0xFF171210 : 0xFF1D1D21; }
+    static int raised() { return night ? 0xFF282019 : 0xFF303036; }
+    static int text() { return night ? 0xFFF2DFD0 : 0xFFFFFFFF; }
+    static int dim() { return night ? 0xFFA38D7E : 0xFFB4B1B4; }
+    static int accent() { return night ? 0xFFFF6A1F : 0xFFFF7A2E; }
+    static int soft() { return night ? 0xFF3A1C0D : 0xFF47260F; }
 
-    /** Turns album covers and app icons amber at night, so nothing white glares. */
-    static ColorFilter amber() {
-        if (!night) return null;
-        float r = .3f, g = .59f, b = .11f;
-        return new ColorMatrixColorFilter(new float[]{
-            r, g, b, 0, 0, r * .66f, g * .66f, b * .66f, 0, 0, r * .28f, g * .28f, b * .28f, 0, 0, 0, 0, 0, 1, 0});
+    /** Takes the glare off album covers and app icons at night. */
+    static ColorFilter calm() {
+        return night ? new ColorMatrixColorFilter(new float[]{.88f, 0, 0, 0, 0, 0, .8f, 0, 0, 0, 0, 0, .7f, 0, 0, 0, 0, 0, 1, 0}) : null;
     }
 
     /** True between sunset and sunrise at this place. */
