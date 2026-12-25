@@ -118,18 +118,7 @@ public class Main extends Activity {
         if (p.equals("phone")) { phoneTab = 0; number = ""; Phone.start(this); }
         page = p; draw();
     }
-    private void openSlot(String s) {
-        if (Apps.open(this, Apps.find(this, s))) return;
-        if (s.equals("maps")) noWaze(); else pick(s);
-    }
-    private void noWaze() {
-        final Apps.App g = Apps.find(this, "gmaps");
-        AlertDialog.Builder b = new AlertDialog.Builder(this).setTitle("Waze isn't installed yet").setMessage("Install it from the Play Store. This button will then open it.\n\nIf the Play Store says this unit is too old, use Waze on your phone through Android Auto.")
-            .setNegativeButton("Cancel", null).setPositiveButton("Install Waze", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
-                if (!view("market://details?id=com.waze", null)) note("Play Store didn't open", "Open the Play Store from Apps and search for Waze."); } });
-        if (g != null) b.setNeutralButton("Google Maps", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { Apps.open(Main.this, g); } });
-        b.show();
-    }
+    private void openSlot(String s) { if (!Apps.open(this, Apps.find(this, s))) pick(s); }
 
     // ---- building blocks ----
     private int px(float v) { return Math.round(v * u); }
@@ -249,7 +238,7 @@ public class Main extends Activity {
         return o;
     }
     /** The app behind the Maps button, shown under its name. */
-    private String mapsApp() { Apps.App a = Apps.find(this, "maps"); return a == null ? "Waze" : a.label; }
+    private String mapsApp() { return prefs(this).contains("slot:maps") && Apps.find(this, "maps") != null ? Apps.find(this, "maps").label : "Via Android Auto"; }
     private TextView stat(LinearLayout to, String name, int i) {
         LinearLayout b = col(); b.setGravity(Gravity.CENTER_HORIZONTAL);
         TextView v = text("", 30, Look.text(), true); b.addView(v, lp(WRAP, WRAP, 0)); b.addView(text(name, 21, Look.dim(), false), gap(lp(WRAP, WRAP, 0), 0, 6));

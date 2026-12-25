@@ -42,8 +42,8 @@ class Apps {
         if (slot.equals("phone")) { pkg = "com.jancar.bluetooth"; re = "bt call|bt phone|bluetooth call|bluetooth phone|phone|dialer"; }
         else if (slot.equals("sound")) re = "sound settings?|sound|dsp|equalizer|eq";
         else if (slot.equals("auto")) re = "android ?auto|zlink.*|headunit.*";
-        else if (slot.equals("maps")) { pkg = "com.waze"; re = "waze"; }
-        else if (slot.equals("gmaps")) { pkg = "com.google.android.apps.maps"; re = "maps|google maps"; }
+        // Current Waze needs a newer Android than these units have, so it runs on the phone, through Android Auto.
+        else if (slot.equals("maps")) return find(c, "auto");
         else if (slot.equals("youtube")) { pkg = "com.google.android.youtube"; re = "youtube"; }
         else if (slot.equals("files")) re = "file ?manager|files|explorer";
         else if (slot.equals("settings")) re = "settings";
