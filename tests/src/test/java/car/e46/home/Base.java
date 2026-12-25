@@ -31,8 +31,8 @@ public abstract class Base {
         app = RuntimeEnvironment.getApplication();
         shadowOf(app).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION);
         ShadowPackageManager pm = shadowOf(app.getPackageManager());
-        for (String n : new String[]{"Radio","Music","Video","BT Music","Gallery","File Manager","Car Info","Settings","Sound Settings","Steering-WheelKey","AUX","Manual","Sound Recorder","CPLink","Android Auto","Chrome","Play Store","Maps","YouTube","HERE WeGo","Jlink","DAB+","Google","BT Call","HD2 Streaming","Spotify"}) {
-            String pk = n.equals("Spotify") ? Media.SPOTIFY : "x." + n.replaceAll("[^A-Za-z0-9]", "").toLowerCase();
+        for (String n : new String[]{"Radio","Music","Video","BT Music","Gallery","File Manager","Car Info","Settings","Sound Settings","Steering-WheelKey","AUX","Manual","Sound Recorder","CPLink","Android Auto","Chrome","Play Store","Maps","YouTube","HERE WeGo","Jlink","DAB+","Google","BT Call","HD2 Streaming","Spotify","Waze"}) {
+            String pk = n.equals("Spotify") ? Media.SPOTIFY : n.equals("Waze") ? "com.waze" : "x." + n.replaceAll("[^A-Za-z0-9]", "").toLowerCase();
             PackageInfo pi = new PackageInfo(); pi.packageName = pk; pi.applicationInfo = new ApplicationInfo(); pi.applicationInfo.packageName = pk; pm.installPackage(pi);
             ActivityInfo ai = new ActivityInfo(); ai.packageName = pk; ai.name = pk + ".Main"; ai.applicationInfo = pi.applicationInfo; ai.nonLocalizedLabel = n; ai.exported = true;
             pm.addOrUpdateActivity(ai);

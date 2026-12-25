@@ -10,7 +10,7 @@ A home screen for Chinese Android head units in a BMW E46. It is dark and simple
 
 It is a normal Android app. It does not change the head unit's firmware.
 
-**Status: 0.3.** Tested in a simulated Android 9, not yet on a real head unit.
+**Status: 0.4.** Tested in a simulated Android 9, not yet on a real head unit.
 
 ## What it does
 
@@ -18,7 +18,7 @@ It is a normal Android app. It does not change the head unit's firmware.
 - Phone: recent calls, contacts and a dial pad, with answer and hang up
 - GPS speedometer and trip computer
 - Warmer, dimmer night colours at sunset
-- Shortcuts to Android Auto, Maps, YouTube, files and sound
+- Shortcuts to Android Auto, Waze (the Maps button), YouTube, files and sound
 - Hides the factory apps you don't use
 
 ## Head unit
@@ -27,7 +27,7 @@ Made for the Jancar UJC201 (Autochips AC8257, Android 9, 1280×720). The unit ma
 
 ## Install
 
-1. Copy `release/e46-home-0.3.apk` to a USB stick and open it in the unit's file manager.
+1. Copy `release/e46-home-0.4.apk` to a USB stick and open it in the unit's file manager.
 2. Open E46 and allow location.
 3. Install Spotify and log in, then in E46 open Spotify > Allow access and turn on E46.
 4. Connect your phone by Bluetooth, open Phone and allow calls and contacts. Your phone may ask to share them.

@@ -33,11 +33,23 @@ public class ScreenTest extends Base {
     }
     @Test public void slots() {
         start(1);
-        String[][] w = {{"phone","BT Call"},{"sound","Sound Settings"},{"auto","Android Auto"},{"maps","Maps"},{"youtube","YouTube"},{"files","File Manager"},{"settings","Settings"}};
+        String[][] w = {{"phone","BT Call"},{"sound","Sound Settings"},{"auto","Android Auto"},{"maps","Waze"},{"gmaps","Maps"},{"youtube","YouTube"},{"files","File Manager"},{"settings","Settings"}};
         for (String[] x : w) assertEquals(x[1], Apps.find(app, x[0]).label);
         while (shadowOf(app).getNextStartedActivity() != null) {}
         tap("Phone"); t("Recent"); assertNull(shadowOf(app).getNextStartedActivity());
         tap("Bluetooth"); assertEquals("x.btcall", shadowOf(app).getNextStartedActivity().getComponent().getPackageName());
+    }
+    @Test public void mapsOpensWaze() {
+        start(1); while (shadowOf(app).getNextStartedActivity() != null) {}
+        tap("Maps"); assertEquals("com.waze", shadowOf(app).getNextStartedActivity().getComponent().getPackageName());
+        tap("Apps"); tap("Maps"); assertEquals("com.waze", shadowOf(app).getNextStartedActivity().getComponent().getPackageName());
+    }
+    @Test public void withoutWazeOffersIt() {
+        shadowOf(app.getPackageManager()).removeActivity(new ComponentName("com.waze", "com.waze.Main")); shadowOf(app.getPackageManager()).removePackage("com.waze"); start(1); while (shadowOf(app).getNextStartedActivity() != null) {}
+        tap("Maps"); AlertDialog d = (AlertDialog) ShadowDialog.getLatestDialog();
+        d.getButton(DialogInterface.BUTTON_POSITIVE).performClick(); idle(); assertEquals("market://details?id=com.waze", shadowOf(app).getNextStartedActivity().getDataString());
+        tap("Maps"); ((AlertDialog) ShadowDialog.getLatestDialog()).getButton(DialogInterface.BUTTON_NEUTRAL).performClick(); idle();
+        assertEquals("x.maps", shadowOf(app).getNextStartedActivity().getComponent().getPackageName());
     }
     @Test public void noAccessNoGps() throws Exception { Trip.last = null; start(1); tap("Spotify"); t("Allow access"); shot("9ask"); tap("Allow access"); }
     @Test public void tripMath() { Trip.last = null; Trip.reset(app); gps(); assertEquals(59 * 22.2, Trip.dist, 15); assertEquals(80, Trip.avg(), 1.5);
