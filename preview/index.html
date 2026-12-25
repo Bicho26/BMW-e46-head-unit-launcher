@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>E46 head unit preview</title>
+<meta name="claude:search" content="A clickable mock-up of a 1280 by 720 car head unit home screen for an E46. Tap through Spotify, phone, trip computer, gauges, sound and settings, use the steering wheel buttons, and switch headlights and car data on or off. Amber lettering on black, like a late 1990s dashboard display.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--a:#feaf4e;--r:#f0561d;--d:#d0834a;--p:#260e06;--l:#66290f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#120d0b;color:#eee3da;font:16px/1.5 "Barlow Semi Condensed","Arial Narrow",sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:20px 16px 40px}
+h1{font-size:32px;line-height:1.05;margin:0 0 4px;font-weight:600}
+main>p{margin:0 0 16px;max-width:68ch;color:#c9b8ab}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+#bez{background:#060505;border-radius:14px;padding:1.4%;box-shadow:inset 0 0 0 1px #2c2421}
+#bez:fullscreen{border-radius:0;padding:0;display:grid;place-items:center}
+#fit{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden}
+#bez:fullscreen #fit{width:min(100vw,177.78vh)}
+#s{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;background:#050201;color:var(--a);font-size:30px;line-height:1.2;display:grid;grid-template-rows:64px 1fr 72px;user-select:none}
+#s.day{--a:#fff0dc;--r:#ff6a26;--d:#c79a77;--p:#23140d;--l:#6b3a22}
+#s header,#s footer{display:flex;align-items:center;gap:32px;padding:0 32px;background:var(--p)}
+#s header{border-bottom:2px solid var(--r)}#s footer{border-top:2px solid var(--l);font-size:26px;color:var(--d)}
+#s header b{font-weight:600;flex:1}#s header button{height:64px;padding:0 24px;margin-left:-24px;color:var(--r);font-weight:600}
+footer span:first-child{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v{padding:24px 32px;overflow:hidden}
+.home{display:grid;grid-template-columns:520px 1fr;gap:48px;height:100%}
+.menu{display:grid;grid-auto-rows:1fr}
+.menu button{text-align:left;font-size:36px;padding:0 24px;border-bottom:1px solid var(--l);font-weight:500}
+.menu .on{background:var(--r);color:#120400;border-color:var(--r);font-weight:600}
+.side{display:flex;flex-direction:column;justify-content:center}
+.big{font-size:168px;line-height:.95;font-weight:500;font-variant-numeric:tabular-nums}
+.mid{font-size:44px;font-weight:500}.dim{color:var(--d)}
+.g{display:grid;gap:14px}.k button,.key{background:var(--p);border:2px solid var(--l);min-height:84px;font-size:32px;font-weight:500;padding:0 18px}
+.k .on,.key.on{background:var(--r);color:#120400;border-color:var(--r)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:48px;height:100%;align-items:center}
+.row{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--l);min-height:84px;padding:0 8px;width:100%;text-align:left}
+.row b{font-size:42px;font-weight:600;font-variant-numeric:tabular-nums}
+.bar{height:14px;background:var(--l)}.bar i{display:block;height:100%;background:var(--r)}
+svg{display:block;width:100%;height:100%}svg text{fill:var(--a);font-family:inherit;text-anchor:middle}
+#dim{position:absolute;inset:0;background:#000;pointer-events:none;z-index:2}
+#c{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px;margin-top:24px}
+h2{font-size:20px;margin:0 0 10px;font-weight:600}
+#c div div{display:flex;flex-wrap:wrap;gap:8px}
+#c button{min-height:46px;padding:0 16px;background:#2a1c15;border-radius:8px;font-weight:500}
+#c button[aria-pressed=true]{background:#f0561d;color:#160500}
+#c p{margin:10px 0 0;font-size:15px;color:#c9b8ab}
+</style></head><body><main>
+<h1>E46 head unit preview</h1>
+<p>Tap the screen to use it. Speeds, temperatures, tracks and playlists are samples.</p>
+<div id="bez"><div id="fit"><div id="s"><header><button id="back" aria-label="Back to menu">Menu</button><b id="t"></b><span id="ot"></span><span id="ck"></span></header><section id="v"></section><footer><span id="np"></span><span id="vol"></span></footer><div id="dim"></div></div></div></div>
+<div id="c">
+<div><h2>Steering wheel</h2><div id="wheel"><button data-w="up">Up</button><button data-w="down">Down</button><button data-w="rt">R/T</button><button data-w="phone">Phone</button><button data-w="vu">Vol +</button><button data-w="vd">Vol −</button></div><p>Up and down move through the menu, or change track. R/T opens the selected item, then returns to the menu.</p></div>
+<div><h2>Car</h2><div><button id="lights" aria-pressed="true">Headlights</button><button id="link" aria-pressed="true">Car data adapter</button><button id="drive" aria-pressed="true">Demo drive</button><button id="full">Full screen</button></div><p>Turn the adapter off to see what works with the wiring as it is today.</p></div>
+</div></main>
+<script>{
+const $=i=>document.getElementById(i),s=$('s'),v=$('v');
+const M=[['music','Spotify'],['phone','Telephone'],['trip','On-board computer'],['gauges','Gauges'],['apps','CarPlay and apps'],['sound','Sound'],['set','Settings']];
+const T=[['Night drive','Sample artist',214],['Coast road','Sample artist',187],['Kilometre zero','Sample artist',241]];
+const P=['Liked songs','Driving','Night playlist','Discover'];
+const A=['CarPlay','Android Auto','Maps','YouTube','File manager','All apps'];
+const st={p:'home',i:0,pl:1,tr:0,pos:62,play:true,vol:14,num:'',call:false,lights:true,link:true,drive:true,dimN:10,bass:2,treble:1,fade:0,kmh:true,msg:''};
+let sp=0,rpm=0,tm=0;
+const car=(x)=>st.link?x:'– –',mmss=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
+const spd=()=>st.kmh?sp:sp*.6214,U=()=>st.kmh?'km/h':'mph';
+const pol=(cx,cy,r,a)=>[cx+r*Math.cos(a),cy+r*Math.sin(a)].map(n=>n.toFixed(1));
+const ang=f=>(135+270*f)*Math.PI/180;
+function dial(cx,cy,R,max,step,minor,id,label,red){let o='';
+ for(let n=0;n<=max+.001;n+=minor){const big=Math.abs(n/step-Math.round(n/step))<.01,a=ang(n/max),p=pol(cx,cy,R,a),q=pol(cx,cy,R-(big?26:14),a);
+  o+=`<path d="M${p}L${q}" stroke="var(${red&&n>=red?'--r':'--a'})" stroke-width="${big?5:3}"/>`;
+  if(big){const t=pol(cx,cy,R-54,a);o+=`<text x="${t[0]}" y="${+t[1]+10}" font-size="30" font-weight="600">${Math.round(n)}</text>`}}
+ return o+`<text x="${cx}" y="${cy+R*.52}" font-size="26" style="fill:var(--d)">${label}</text><text id="${id}t" x="${cx}" y="${cy+R*.86}" font-size="52" font-weight="600"></text><path id="${id}" d="M${cx-24} ${cy}H${cx+R-22}" stroke="var(--r)" stroke-width="8"/><circle cx="${cx}" cy="${cy}" r="26" fill="#160a06" stroke="var(--l)" stroke-width="2"/>`}
+const V={
+home:()=>`<div class="home"><div class="menu">${M.map((m,i)=>`<button data-go="${m[0]}" class="${i==st.i?'on':''}">${m[1]}</button>`).join('')}</div><div class="side"><div class="big" id="bc"></div><div class="mid dim" id="bd"></div><div style="height:36px"></div><div class="row"><span>Range</span><b>${car('480 km')}</b></div><div class="row"><span>Consumption</span><b>${car('6.1 l/100')}</b></div></div></div>`,
+music:()=>{const t=T[st.tr];return `<div style="display:grid;grid-template-columns:300px 1fr 330px;gap:36px;height:100%;align-items:center"><svg viewBox="0 0 300 300" style="height:300px" role="img" aria-label="Sample album cover"><path d="M0 0H300V300H0Z" fill="var(--l)"/><circle cx="${[205,90,150][st.tr]}" cy="${[95,120,150][st.tr]}" r="${[58,74,104][st.tr]}" fill="var(--a)"/><path d="M0 205Q80 150 160 195T300 175V300H0Z" fill="var(--r)"/><path d="M0 250Q110 200 300 245V300H0Z" fill="var(--p)"/></svg><div><div style="font-size:56px;font-weight:600;line-height:1.05">${t[0]}</div><div class="mid dim" style="font-size:36px;margin:8px 0 36px">${t[1]}</div><div class="bar"><i id="pb"></i></div><div class="row" style="border:0;min-height:56px;padding:0"><span id="pt"></span><span>${mmss(t[2])}</span></div><div class="g k" style="grid-template-columns:repeat(3,1fr)"><button data-t="-1" style="padding:0">Previous</button><button data-pl class="on" style="padding:0">${st.play?'Pause':'Play'}</button><button data-t="1" style="padding:0">Next</button></div></div><div class="g k">${P.map((x,i)=>`<button data-pp="${i}" style="text-align:left" class="${i==st.pl?'on':''}">${x}</button>`).join('')}<button data-sp style="border-color:var(--r)">Open Spotify</button></div></div><div class="dim" style="position:absolute;left:32px;bottom:88px;font-size:26px">${st.msg}</div>`},
+phone:()=>`<div class="two"><div><div class="dim">${st.call?'Calling':'Dial a number'}</div><div style="font-size:64px;min-height:84px;font-weight:600;overflow:hidden">${st.num||'–'}</div><div class="g k" style="grid-template-columns:1fr 1fr;margin-top:36px"><button data-call class="${st.call?'':'on'}">${st.call?'Hang up':'Call'}</button><button data-del>Delete</button></div></div><div class="g k" style="grid-template-columns:repeat(3,1fr)">${[...'123456789*0#'].map(n=>`<button data-n="${n}" style="min-height:118px;font-size:46px">${n}</button>`).join('')}</div></div>`,
+trip:()=>`<div class="two" style="align-items:start">${[[['Consumption','6.1 l/100'],['Range','480 km'],['Average speed','64 km/h'],['Outside temperature','11 °C']],[['Coolant','88 °C'],['Trip distance','37.2 km'],['Arrival','19:05'],['Speed limit alert','120 km/h']]].map(c=>'<div>'+c.map(r=>`<div class="row" style="min-height:128px"><span>${r[0]}</span><b>${car(r[1])}</b></div>`).join('')+'</div>').join('')}</div>`,
+gauges:()=>`<svg viewBox="0 0 1216 536" role="img" aria-label="Speed and engine speed gauges">${dial(300,278,254,240,20,10,'g1','km/h')}${dial(916,278,254,6,1,.25,'g2','rpm × 1000',5)}<text x="608" y="230" font-size="28" style="fill:var(--d)">Coolant</text><text x="608" y="282" font-size="48" font-weight="600">${car('88°')}</text><text x="608" y="360" font-size="28" style="fill:var(--d)">l/100</text><text x="608" y="412" font-size="48" font-weight="600">${car('6.1')}</text></svg>`,
+apps:()=>`<div class="g k" style="grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;height:460px">${A.map(a=>`<button data-app="${a}">${a}</button>`).join('')}</div><div class="dim" style="margin-top:22px">${st.msg||'All apps also shows the ones hidden from this page.'}</div>`,
+sound:()=>[['bass','Bass'],['treble','Treble'],['fade','Fader']].map(([k,n])=>`<div class="row k" style="min-height:150px"><span class="mid" style="width:220px">${n}</span><button data-s="${k},-1" aria-label="${n} down" style="width:130px">−</button><div class="bar" style="flex:1;margin:0 32px"><i style="width:${(st[k]+6)/12*100}%"></i></div><button data-s="${k},1" aria-label="${n} up" style="width:130px">+</button><b style="width:110px;text-align:right">${st[k]>0?'+':''}${st[k]}</b></div>`).join(''),
+set:()=>`<div class="row k" style="min-height:130px"><span class="mid" style="flex:1">Night dimming</span><button data-dm="-10" style="width:130px" aria-label="Less dimming">−</button><b style="width:150px;text-align:center">${st.dimN}%</b><button data-dm="10" style="width:130px" aria-label="More dimming">+</button></div><div class="row k" style="min-height:130px"><span class="mid" style="flex:1">Speed units</span><button data-u style="width:240px">${U()}</button></div><div class="row" style="min-height:130px"><span class="mid">Headlight signal</span><b>${st.lights?'On':'Off'}</b></div><div class="row" style="min-height:130px"><span class="mid">Car data adapter</span><b>${st.link?'Connected':'Not fitted'}</b></div>`};
+function live(){const d=new Date(),c=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});$('ck').textContent=c;
+ if($('bc')){$('bc').textContent=c;$('bd').textContent=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}
+ if($('pb')){$('pb').style.width=st.pos/T[st.tr][2]*100+'%';$('pt').textContent=mmss(st.pos)}
+ if($('g1')){const on=st.link;$('g1').setAttribute('transform',`rotate(${135+270*(on?sp/240:0)} 300 278)`);$('g2').setAttribute('transform',`rotate(${135+270*(on?rpm/6:0)} 916 278)`);$('g1t').textContent=car(Math.round(spd())+(st.kmh?'':' mph'));$('g2t').textContent=car(Math.round(rpm*20)*50)}}
+function draw(){s.className=st.lights?'':'day';$('dim').style.opacity=st.lights?st.dimN/100:0;v.innerHTML=V[st.p]();
+ $('t').textContent=st.p=='home'?'':M.find(m=>m[0]==st.p)[1];$('back').style.visibility=st.p=='home'?'hidden':'visible';$('ot').textContent=st.link?'11 °C':'';
+ $('np').textContent=T[st.tr][0]+(st.play?'':' (paused)');$('vol').textContent='Volume '+st.vol;
+ for(const k of['lights','link','drive'])$(k).setAttribute('aria-pressed',st[k]);live()}
+const go=p=>{st.p=p;st.msg='';const i=M.findIndex(m=>m[0]==p);if(i>=0)st.i=i;draw()};
+const trk=n=>{st.tr=(n+T.length)%T.length;st.pos=0;st.play=true},cl=(n,a,b)=>Math.min(b,Math.max(a,n));
+v.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.go)return go(d.go);st.msg='';
+ if(d.t)trk(st.tr+ +d.t);if(d.pp){st.pl=+d.pp;trk(st.pl%T.length)}if('sp'in d)st.msg='The full Spotify app would open here.';if('pl'in d)st.play=!st.play;
+ if(d.n&&st.num.length<14)st.num+=d.n;if('del'in d)st.num=st.num.slice(0,-1);if('call'in d&&(st.num||st.call))st.call=!st.call;
+ if(d.s){const[k,n]=d.s.split(',');st[k]=cl(st[k]+ +n,-6,6)}
+ if(d.dm)st.dimN=cl(st.dimN+ +d.dm,0,70);if('u'in d)st.kmh=!st.kmh;
+ if(d.app)st.msg=d.app+' would open here, full screen.';draw()};
+$('back').onclick=()=>go('home');
+const wheel=w=>{if(!st.link)return;
+ if(w=='vu'||w=='vd')st.vol=cl(st.vol+(w=='vu'?1:-1),0,40);
+ else if(w=='phone')return go('phone');else if(w=='rt')return go(st.p=='home'?M[st.i][0]:'home');
+ else{const n=w=='up'?-1:1;if(st.p=='home')st.i=(st.i+n+M.length)%M.length;else trk(st.tr+n)}draw()};
+$('wheel').onclick=e=>{const w=e.target.dataset.w;if(w)wheel(w)};
+for(const k of['lights','link','drive'])$(k).onclick=()=>{st[k]=!st[k];if(k=='link')$('wheel').style.opacity=st.link?1:.4;draw()};
+$('full').onclick=()=>{$('bez').requestFullscreen?.()?.catch(()=>{})};
+const ro=new ResizeObserver(()=>{s.style.transform=`scale(${$('fit').clientWidth/1280})`});ro.observe($('fit'));
+setInterval(()=>{tm+=.1;const tg=st.drive?62+38*Math.sin(tm/6):0;sp+=(tg-sp)*.06;if(sp<.3)sp=0;const g=sp<18?18:sp<36?36:sp<58?58:sp<85?85:125;rpm+=((st.drive||sp>1?Math.max(.85,sp/g*2.6):.85)-rpm)*.2;
+ if(st.play){st.pos+=.1;if(st.pos>=T[st.tr][2]){trk(st.tr+1);draw()}}live()},100);
+draw()
+}</script></body></html>

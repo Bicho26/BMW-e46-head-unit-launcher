@@ -1,0 +1,14 @@
+# Never commit the signing key: this repository is public.
+*.p12
+*.jks
+*.keystore
+signing.pass
+/lib/
+/out/
+/e46-home.apk
+tests/build/
+tests/.gradle/
+tests/shots/
+tests/src/test/resources/
+.gradle/
+*.idsig

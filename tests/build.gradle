@@ -1,0 +1,18 @@
+plugins { id 'java' }
+def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+repositories { maven { url = mirror }; google() }
+sourceSets { main { java { srcDirs = ['../app/src', '../out/gen'] } } }
+dependencies {
+    compileOnly files('../lib/android-9.jar')
+    testCompileOnly 'org.robolectric:android-all:15-robolectric-14663667-2'
+    testRuntimeOnly 'org.robolectric:android-all:15-robolectric-14663667-2'
+    testRuntimeOnly fileTree('../lib/test') { include '*.jar' }
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+}
+test {
+    maxHeapSize = '3g'
+    outputs.upToDateWhen { false }
+    systemProperty 'robolectric.dependency.repo.url', mirror
+    testLogging { events 'passed', 'failed'; exceptionFormat 'full' }
+}
