@@ -12,6 +12,8 @@ import java.util.List;
 public class Media extends NotificationListenerService {
     static final String SPOTIFY = "com.spotify.music";
 
+    @Override public void onCreate() { super.onCreate(); Wake.start(this); }
+
     static ComponentName me(Context c) { return new ComponentName(c, Media.class); }
 
     static boolean allowed(Context c) {

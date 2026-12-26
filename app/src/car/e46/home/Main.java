@@ -29,7 +29,8 @@ public class Main extends Activity {
     static final int MATCH = ViewGroup.LayoutParams.MATCH_PARENT, WRAP = ViewGroup.LayoutParams.WRAP_CONTENT;
 
     private final Handler h = new Handler(Looper.getMainLooper());
-    private FrameLayout root;
+    private FrameLayout frame, root;
+    private Welcome over;
     private Glow glow;
     private TextView clock, date, song, pill;
     private TextView title, artist, pos, len, speed, tDist, tAvg, tMax, tTime, tAlt;
@@ -60,8 +61,10 @@ public class Main extends Activity {
         } catch (RuntimeException e) { /* the system font still works */ }
         Trip.load(this);
         if (b != null) page = b.getString("page", "home");
-        root = new FrameLayout(this);
-        setContentView(root);
+        Wake.start(this);
+        frame = new FrameLayout(this); root = new FrameLayout(this);
+        frame.addView(root, new FrameLayout.LayoutParams(MATCH, MATCH));
+        setContentView(frame);
         root.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
             public void onLayoutChange(View v, int l, int t, int r, int bt, int a, int c, int d, int e) {
                 if (r - l == w0 && bt - t == h0) return;
@@ -88,15 +91,30 @@ public class Main extends Activity {
         if (!shared(i)) show("home");
     }
     @Override protected void onResume() {
-        super.onResume(); full();
+        super.onResume(); full(); Wake.shown = this;
+        if (Wake.welcome) { Wake.welcome = false; if (Wake.on(this)) greet(); else curtain(false); }
         // The unit's fast sleep can stop this app; ask Android to connect the media access again.
         if (Media.allowed(this)) try { NotificationListenerService.requestRebind(Media.me(this)); } catch (RuntimeException e) { }
         trip(); Phone.start(this); night(); if (w0 > 0) draw();
         h.removeCallbacks(tick); h.post(tick);
     }
-    @Override protected void onPause() { super.onPause(); h.removeCallbacks(tick); Trip.save(this); }
+    @Override protected void onPause() { super.onPause(); Wake.shown = null; h.removeCallbacks(tick); Trip.save(this); }
     @Override public void onWindowFocusChanged(boolean f) { if (f) full(); }
     @Override public void onBackPressed() { if (!page.equals("home")) show("home"); }
+    // ---- start-up ----
+    private void lift() { if (over != null) { frame.removeView(over); over = null; } }
+    /** Black cover while the unit sleeps, so the old page doesn't flash when it wakes. */
+    void curtain(boolean on) {
+        lift(); if (!on) return;
+        over = new Welcome(this, new Runnable() { public void run() { lift(); } });
+        frame.addView(over, new FrameLayout.LayoutParams(MATCH, MATCH));
+    }
+    void greet() { curtain(true); over.play(); }
+    private void picture(final Uri u) {
+        new Thread("welcome") { public void run() { final boolean ok = Welcome.save(getApplicationContext(), u);
+            h.post(new Runnable() { public void run() { if (isDestroyed()) return; if (w0 > 0) draw(); if (ok) greet(); else note("That picture didn't open", "Choose a PNG or JPG file."); } }); } }.start();
+    }
+    @Override protected void onActivityResult(int q, int r, Intent d) { if (q == 7 && r == RESULT_OK && d != null && d.getData() != null) picture(d.getData()); }
     private void full() {
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN
             | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
@@ -509,7 +527,7 @@ public class Main extends Activity {
     private LinearLayout setting(LinearLayout to, int res, String a, boolean first) {
         LinearLayout r = card(false, 0); r.setPadding(px(22), 0, px(22), 0);
         r.addView(badge(res, Look.soft(), Look.accent(), 60)); r.addView(text(a, 30, Look.text(), true), gap(lp(0, WRAP, 1), 22, 0));
-        to.addView(r, gap(lp(MATCH, 0, 1), 0, first ? 0 : 14)); return r;
+        to.addView(r, gap(lp(MATCH, 104, 0), 0, first ? 0 : 14)); return r;
     }
     private LinearLayout group(LinearLayout r) { LinearLayout g = line(); g.setBackground(shape(Look.raised(), 32)); g.setPadding(px(5), px(5), px(5), px(5)); r.addView(g, lp(WRAP, WRAP, 0)); return g; }
     private void choice(LinearLayout g, String s, boolean on, View.OnClickListener c) {
@@ -518,7 +536,17 @@ public class Main extends Activity {
     private View settings() {
         LinearLayout o = col();
         final int m = prefs(this).getInt("night", 0), d = prefs(this).getInt("dim", 0);
-        LinearLayout g = group(setting(o, R.drawable.i_dark_mode, "Night colours", true));
+        final boolean auto = Wake.on(this), own = Welcome.file(this).exists();
+        LinearLayout g = group(setting(o, R.drawable.i_power_settings_new, "Open when the car starts", true));
+        choice(g, "On", auto, new Do() { void go() { prefs(Main.this).edit().putBoolean("autostart", true).apply(); draw(); } });
+        choice(g, "Off", !auto, new Do() { void go() { prefs(Main.this).edit().putBoolean("autostart", false).apply(); draw(); } });
+        g = group(setting(o, R.drawable.i_image, "Start-up picture", false));
+        choice(g, "Choose", false, new Do() { void go() {
+            try { startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE), 7); }
+            catch (RuntimeException e) { note("Share the picture instead", "Open it in Gallery or File Manager, tap Share, and choose E46."); } } });
+        if (own) choice(g, "Remove", false, new Do() { void go() { Welcome.file(Main.this).delete(); draw(); } });
+        choice(g, "Play", false, new Do() { void go() { greet(); } });
+        g = group(setting(o, R.drawable.i_dark_mode, "Night colours", false));
         String[] n = {"Sunset", "Always", "Never"};
         for (int i = 0; i < 3; i++) { final int v = i; choice(g, n[i], m == i, new Do() { void go() { put("night", v); night(); draw(); } }); }
         g = group(setting(o, R.drawable.i_brightness_medium, "Extra night dimming", false));
@@ -531,7 +559,7 @@ public class Main extends Activity {
         setting(o, R.drawable.i_music_note, "Spotify access", false).addView(key(ok ? "Allowed" : "Allow", !ok, new Do() { void go() { access(); } }), lp(310, 68, 0));
         setting(o, R.drawable.i_home, "Home screen", false).addView(key("Choose home screen", false, new Do() { void go() {
             if (!start(new Intent(Settings.ACTION_HOME_SETTINGS))) note("Home screen", "This unit has no home screen page. Uninstall E46 to get the original one back."); } }), lp(310, 68, 0));
-        return o;
+        ScrollView s = new ScrollView(this); s.setVerticalScrollBarEnabled(false); s.setVerticalFadingEdgeEnabled(true); s.setFadingEdgeLength(px(60)); s.addView(o); return s;
     }
 
     // ---- actions ----
@@ -562,6 +590,9 @@ public class Main extends Activity {
     /** A playlist shared from Spotify becomes a button. */
     private boolean shared(Intent i) {
         if (i == null || !Intent.ACTION_SEND.equals(i.getAction())) return false;
+        if (i.getType() != null && i.getType().startsWith("image/")) {
+            Uri u = i.getParcelableExtra(Intent.EXTRA_STREAM); i.setAction(Intent.ACTION_MAIN); page = "set"; if (u != null) picture(u); return true;
+        }
         String s = i.getStringExtra(Intent.EXTRA_TEXT); final String uri = Links.parse(s);
         i.setAction(Intent.ACTION_MAIN); page = "spotify"; if (w0 > 0) draw();
         if (uri == null) { note("No Spotify link found", "Share a playlist, album or artist from the Spotify app."); return true; }

@@ -41,16 +41,16 @@ public class Trip extends Service implements LocationListener {
     }
 
     @Override public void onCreate() {
-        load(this);
+        load(this); Wake.start(this);
         NotificationManager n = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         n.createNotificationChannel(new NotificationChannel("trip", "Trip", NotificationManager.IMPORTANCE_MIN));
-        startForeground(1, new Notification.Builder(this, "trip").setSmallIcon(R.drawable.ic).setContentTitle("Trip computer is on").build());
+        startForeground(1, new Notification.Builder(this, "trip").setSmallIcon(R.drawable.ic).setContentTitle("E46 is ready").build());
         if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) { stopSelf(); return; }
         try {
             ((LocationManager) getSystemService(LOCATION_SERVICE)).requestLocationUpdates(LocationManager.GPS_PROVIDER, 500, 0, this);
         } catch (RuntimeException e) { stopSelf(); }
     }
-    @Override public int onStartCommand(Intent i, int f, int id) { return START_NOT_STICKY; }
+    @Override public int onStartCommand(Intent i, int f, int id) { return START_STICKY; }
     @Override public void onDestroy() {
         ((LocationManager) getSystemService(LOCATION_SERVICE)).removeUpdates(this);
         save(this);

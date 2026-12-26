@@ -29,6 +29,7 @@ public abstract class Base {
     Application app; MediaController mc; Main m;
     @Before public void up() {
         app = RuntimeEnvironment.getApplication();
+        Wake.reset(); Main.prefs(app).edit().putLong("alive", SystemClock.elapsedRealtime()).commit();
         shadowOf(app).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION);
         ShadowPackageManager pm = shadowOf(app.getPackageManager());
         for (String n : new String[]{"Radio","Music","Video","BT Music","Gallery","File Manager","Car Info","Settings","Sound Settings","Steering-WheelKey","AUX","Manual","Sound Recorder","CPLink","Android Auto","Chrome","Play Store","Maps","YouTube","HERE WeGo","Jlink","DAB+","Google","BT Call","HD2 Streaming","Spotify","Waze"}) {
